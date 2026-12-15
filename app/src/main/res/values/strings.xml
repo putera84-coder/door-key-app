@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Door Key</string>
+    <string name="service_desc">Hotel door key</string>
+    <string name="aid_group_desc">Hotel door key</string>
+</resources>

@@ -1,0 +1,48 @@
+package com.everly.doorkey
+
+import android.nfc.cardemulation.HostApduService
+import android.os.Bundle
+
+/**
+ * Answers the door's NFC "SELECT" with the guest's key.
+ *
+ * Door sends:  00 A4 04 00 07  F0 00 11 22 33 44 55  00   (SELECT by AID)
+ * Phone sends: <room>|Guest||Room Key  90 00               (firmware parses room|first|last|keyType)
+ *
+ * The RoomStriker door (ENABLE_PHONE_KEYS=1) opens if the room matches its own ROOM.
+ * MVP: no signature yet, so TEST DOORS ONLY.
+ */
+class KeyHostApduService : HostApduService() {
+
+    companion object {
+        private val AID = byteArrayOf(0xF0.toByte(), 0x00, 0x11, 0x22, 0x33, 0x44, 0x55)
+        private val SELECT_HEADER = byteArrayOf(0x00, 0xA4.toByte(), 0x04, 0x00)
+        private val SW_OK = byteArrayOf(0x90.toByte(), 0x00)
+        private val SW_NOT_FOUND = byteArrayOf(0x6A, 0x82.toByte())
+
+        const val PREFS = "doorkey"
+        const val KEY_ROOM = "room"
+        const val KEY_CHECKOUT = "checkout"
+        const val KEY_TOKEN = "token"
+    }
+
+    override fun processCommandApdu(apdu: ByteArray?, extras: Bundle?): ByteArray {
+        if (apdu == null || !isSelectForOurAid(apdu)) return SW_NOT_FOUND
+
+        val room = getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_ROOM, "") ?: ""
+        if (room.isEmpty()) return SW_NOT_FOUND   // no key loaded -> door falls back to card
+
+        val payload = "$room|Guest||Room Key"
+        return payload.toByteArray(Charsets.US_ASCII) + SW_OK
+    }
+
+    private fun isSelectForOurAid(apdu: ByteArray): Boolean {
+        if (apdu.size < 5 + AID.size) return false
+        for (i in SELECT_HEADER.indices) if (apdu[i] != SELECT_HEADER[i]) return false
+        if (apdu[4].toInt() != AID.size) return false
+        for (i in AID.indices) if (apdu[5 + i] != AID[i]) return false
+        return true
+    }
+
+    override fun onDeactivated(reason: Int) { }
+}

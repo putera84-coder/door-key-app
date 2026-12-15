@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Door Key</title>
+    <style>
+        :root { color-scheme: light dark; --bg:#f6f3ee; --card:#fff; --fg:#1b2230; --muted:#5a5a5a; --primary:#1baf7a; --border:#ddd; }
+        @media (prefers-color-scheme: dark) { :root { --bg:#14181f; --card:#1d242e; --fg:#f2f2f2; --muted:#9aa4af; --border:#333; } }
+        * { box-sizing: border-box; }
+        body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+               font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--fg); padding:16px; }
+        .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:28px 24px; max-width:360px; width:100%; text-align:center; }
+        h1 { font-size:18px; margin:0 0 4px; color:var(--muted); font-weight:600; }
+        .room { font-size:40px; font-weight:800; margin:8px 0 4px; }
+        .until { color:var(--muted); font-size:14px; margin:0 0 24px; }
+        a.btn { display:block; text-decoration:none; padding:14px; border-radius:12px; font-size:16px; font-weight:600; margin:10px 0; border:1px solid var(--border); color:var(--fg); }
+        a.primary { background:var(--primary); border-color:var(--primary); color:#fff; }
+        .hint { color:var(--muted); font-size:13px; margin-top:20px; line-height:1.5; }
+        .step { font-weight:700; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Door Key</h1>
+        <div class="room" id="room">Your room</div>
+        <div class="until" id="until"></div>
+
+        <a class="btn primary" id="open" href="#">Open my key</a>
+        <a class="btn" id="install" href="#">Install the app</a>
+
+        <p class="hint">
+            <span class="step">First time:</span> tap <b>Install the app</b>, install it, then come back and tap <b>Open my key</b>.<br>
+            <span class="step">Already installed:</span> just tap <b>Open my key</b>, then tap your phone on the door.
+        </p>
+    </div>
+
+    <script>
+        // Public APK download (GitHub Release). Update if the repo/owner changes.
+        var APK = 'https://github.com/putera84-coder/door-key-app/releases/download/app-latest/app-debug.apk';
+
+        var t = new URLSearchParams(location.search).get('t') || '';
+        var parts = t.indexOf('DK1|') === 0 ? t.split('|') : [];
+        var room = parts[1] || '';
+        var checkout = parts[2] || '';
+
+        document.getElementById('room').textContent = room ? ('Room ' + room) : 'Your room';
+        document.getElementById('until').textContent = checkout ? ('Valid until ' + checkout) : '';
+        document.getElementById('open').href = 'doorkey://k?t=' + encodeURIComponent(t);
+        document.getElementById('install').href = APK;
+    </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Registers our AID so Android routes the door's SELECT to KeyHostApduService.
+     Category "other" (not "payment"), so it works without being the default pay app.
+     requireDeviceUnlock: the phone must be unlocked to present the key. -->
+<host-apdu-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/service_desc"
+    android:requireDeviceUnlock="true">
+    <aid-group
+        android:category="other"
+        android:description="@string/aid_group_desc">
+        <aid-filter android:name="F0001122334455" />
+    </aid-group>
+</host-apdu-service>
