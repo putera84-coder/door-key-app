@@ -4,54 +4,46 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center_horizontal"
+    android:background="#FFFFFF"
     android:padding="24dp">
 
+    <ImageView
+        android:id="@+id/logo"
+        android:layout_width="240dp"
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
+        android:src="@drawable/everly_logo"
+        android:contentDescription="The Everly Putrajaya"
+        android:layout_marginTop="32dp"
+        android:layout_marginBottom="4dp" />
+
     <TextView
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Door Key"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:paddingBottom="24dp" />
+        android:textColor="#6B6B6B"
+        android:textSize="14sp"
+        android:gravity="center"
+        android:layout_marginBottom="56dp" />
 
     <TextView
         android:id="@+id/roomBig"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="No key"
-        android:textSize="40sp"
+        android:textColor="#1B2230"
+        android:textSize="46sp"
         android:textStyle="bold"
         android:gravity="center"
-        android:paddingTop="24dp"
-        android:paddingBottom="12dp" />
+        android:layout_marginBottom="10dp" />
 
     <TextView
         android:id="@+id/sub"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Scan your key QR, or type your room number below."
-        android:gravity="center"
+        android:text="Scan your key QR to load your room."
+        android:textColor="#5A5A5A"
         android:textSize="15sp"
-        android:paddingBottom="32dp" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#CCCCCC"
-        android:layout_marginVertical="16dp" />
-
-    <EditText
-        android:id="@+id/tokenInput"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Room number"
-        android:inputType="text" />
-
-    <Button
-        android:id="@+id/loadBtn"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Load key"
-        android:layout_marginTop="12dp" />
+        android:gravity="center" />
 
 </LinearLayout>

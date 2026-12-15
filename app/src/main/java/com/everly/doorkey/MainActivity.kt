@@ -2,18 +2,15 @@ package com.everly.doorkey
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
-import android.widget.EditText
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
 /**
  * Shows the guest's room key and lets the phone present it over NFC.
  *
- * The key is loaded either by scanning the dashboard's key QR (a deep link
- * doorkey://k?t=DK1|<room>|<checkout>|<sig>) or by typing the room number here.
- * KeyHostApduService then hands "<room>|Guest||Room Key" to the door.
+ * The key is loaded by scanning the dashboard's key QR (a deep link
+ * doorkey://k?t=DK1|<room>|<checkout>|<sig>). KeyHostApduService then hands
+ * "<room>|Guest||Room Key" to the door.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -22,16 +19,6 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         handleIntent(intent)
         render()
-
-        findViewById<Button>(R.id.loadBtn).setOnClickListener {
-            val raw = findViewById<EditText>(R.id.tokenInput).text.toString().trim()
-            if (loadToken(raw)) {
-                render()
-                Toast.makeText(this, "Key loaded", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(this, "Enter a room number (or paste a key)", Toast.LENGTH_SHORT).show()
-            }
-        }
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -74,7 +61,7 @@ class MainActivity : AppCompatActivity() {
         val checkout = prefs.getString(KeyHostApduService.KEY_CHECKOUT, "") ?: ""
         findViewById<TextView>(R.id.roomBig).text = if (room.isEmpty()) "No key" else "Room $room"
         findViewById<TextView>(R.id.sub).text = when {
-            room.isEmpty() -> "Scan your key QR, or type your room number below."
+            room.isEmpty() -> "Scan your key QR to load your room."
             checkout.isNotEmpty() -> "Valid until $checkout\n\nUnlock the phone and tap it on the door."
             else -> "Unlock the phone and tap it on the door."
         }
