@@ -29,10 +29,17 @@ class KeyHostApduService : HostApduService() {
     override fun processCommandApdu(apdu: ByteArray?, extras: Bundle?): ByteArray {
         if (apdu == null || !isSelectForOurAid(apdu)) return SW_NOT_FOUND
 
-        val room = getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_ROOM, "") ?: ""
+        val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+        val room = prefs.getString(KEY_ROOM, "") ?: ""
         if (room.isEmpty()) return SW_NOT_FOUND   // no key loaded -> door falls back to card
 
-        val payload = "$room|Guest||Room Key"
+        // Check-out so the door can refuse an expired key. Stored as "DD-MM-YYYY HH:MM".
+        val checkout = prefs.getString(KEY_CHECKOUT, "") ?: ""
+        val coDate = checkout.substringBefore(" ", "")
+        val coTime = checkout.substringAfter(" ", "")
+
+        // room | first | last | keyType | checkOutDate | checkOutTime
+        val payload = "$room|Guest||Room Key|$coDate|$coTime"
         return payload.toByteArray(Charsets.US_ASCII) + SW_OK
     }
 
