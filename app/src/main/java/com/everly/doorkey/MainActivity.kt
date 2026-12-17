@@ -33,24 +33,20 @@ class MainActivity : AppCompatActivity() {
         return loadToken(value)
     }
 
-    // Accepts a full "DK1|room|checkout|sig" token, or just a room number.
+    // Accepts "DK1|room|checkout|keyId|sig" (one QR key per record). Older QRs have no keyId.
     private fun loadToken(raw: String): Boolean {
-        var room = ""
-        var checkout = ""
-        val token = raw
-        if (raw.startsWith("DK1|")) {
-            val p = raw.split("|")
-            if (p.size >= 3) { room = p[1]; checkout = p[2] }
-        } else if (raw.isNotEmpty() && raw.all { it.isDigit() }) {
-            room = raw
-        } else {
-            return false
-        }
+        if (!raw.startsWith("DK1|")) return false
+        val p = raw.split("|")
+        if (p.size < 3) return false
+        val room = p[1]
+        val checkout = p[2]
+        val keyId = if (p.size >= 5) p[3] else ""
         if (room.isEmpty()) return false
         getSharedPreferences(KeyHostApduService.PREFS, MODE_PRIVATE).edit()
             .putString(KeyHostApduService.KEY_ROOM, room)
             .putString(KeyHostApduService.KEY_CHECKOUT, checkout)
-            .putString(KeyHostApduService.KEY_TOKEN, token)
+            .putString(KeyHostApduService.KEY_KEYID, keyId)
+            .putString(KeyHostApduService.KEY_TOKEN, raw)
             .apply()
         return true
     }
@@ -60,10 +56,12 @@ class MainActivity : AppCompatActivity() {
         val room = prefs.getString(KeyHostApduService.KEY_ROOM, "") ?: ""
         val checkout = prefs.getString(KeyHostApduService.KEY_CHECKOUT, "") ?: ""
         findViewById<TextView>(R.id.roomBig).text = if (room.isEmpty()) "No key" else "Room $room"
+        // Short phone ID, the same one the front desk sees on the dashboard (Activity > QR key).
+        val phoneId = KeyHostApduService.deviceId(this).takeLast(6).uppercase()
         findViewById<TextView>(R.id.sub).text = when {
-            room.isEmpty() -> "Scan your key QR to load your room."
-            checkout.isNotEmpty() -> "Valid until $checkout\n\nUnlock the phone and tap it on the door."
-            else -> "Unlock the phone and tap it on the door."
+            room.isEmpty() -> "Scan your key QR to load your room.\n\nPhone ID $phoneId"
+            checkout.isNotEmpty() -> "Valid until $checkout\n\nUnlock the phone and tap it on the door.\n\nPhone ID $phoneId"
+            else -> "Unlock the phone and tap it on the door.\n\nPhone ID $phoneId"
         }
     }
 }

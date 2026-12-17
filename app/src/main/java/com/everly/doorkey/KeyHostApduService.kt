@@ -1,16 +1,19 @@
 package com.everly.doorkey
 
+import android.content.Context
 import android.nfc.cardemulation.HostApduService
 import android.os.Bundle
+import java.util.UUID
 
 /**
  * Answers the door's NFC "SELECT" with the guest's key.
  *
  * Door sends:  00 A4 04 00 07  F0 00 11 22 33 44 55  00   (SELECT by AID)
- * Phone sends: <room>|Guest||Room Key  90 00               (firmware parses room|first|last|keyType)
+ * Phone sends: room|Guest||Room Key|checkOutDate|checkOutTime|keyId|deviceId   90 00
  *
- * The RoomStriker door (ENABLE_PHONE_KEYS=1) opens if the room matches its own ROOM.
- * MVP: no signature yet, so TEST DOORS ONLY.
+ * The door checks the room and check-out, then asks the server (phone_check.php) whether this phone
+ * (deviceId) holds this QR key (keyId): the first phone to tap claims it, any other phone is refused.
+ * Not signed yet, so TEST DOORS ONLY.
  */
 class KeyHostApduService : HostApduService() {
 
@@ -24,6 +27,19 @@ class KeyHostApduService : HostApduService() {
         const val KEY_ROOM = "room"
         const val KEY_CHECKOUT = "checkout"
         const val KEY_TOKEN = "token"
+        const val KEY_KEYID = "keyid"
+        const val KEY_DEVICE = "device"
+
+        // This phone's ID: made once, kept until the app is uninstalled.
+        fun deviceId(ctx: Context): String {
+            val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            var id = prefs.getString(KEY_DEVICE, "") ?: ""
+            if (id.isEmpty()) {
+                id = UUID.randomUUID().toString()
+                prefs.edit().putString(KEY_DEVICE, id).apply()
+            }
+            return id
+        }
     }
 
     override fun processCommandApdu(apdu: ByteArray?, extras: Bundle?): ByteArray {
@@ -37,9 +53,10 @@ class KeyHostApduService : HostApduService() {
         val checkout = prefs.getString(KEY_CHECKOUT, "") ?: ""
         val coDate = checkout.substringBefore(" ", "")
         val coTime = checkout.substringAfter(" ", "")
+        val keyId = prefs.getString(KEY_KEYID, "") ?: ""
 
-        // room | first | last | keyType | checkOutDate | checkOutTime
-        val payload = "$room|Guest||Room Key|$coDate|$coTime"
+        // room | first | last | keyType | checkOutDate | checkOutTime | keyId | deviceId
+        val payload = "$room|Guest||Room Key|$coDate|$coTime|$keyId|${deviceId(this)}"
         return payload.toByteArray(Charsets.US_ASCII) + SW_OK
     }
 
